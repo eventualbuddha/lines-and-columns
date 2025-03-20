@@ -20,9 +20,9 @@
   "type": "module",
   "main": "./build/index.cjs",
   "exports": {
+    "types": "./build/index.d.ts",
     "import": "./build/index.mjs",
-    "require": "./build/index.cjs",
-    "types": "./build/index.d.ts"
+    "require": "./build/index.cjs"
   },
   "types": "./build/index.d.ts",
   "files": [
