@@ -4,18 +4,24 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+  id-token: write
+
 jobs:
   release:
     name: Release
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v2
-      - uses: pnpm/action-setup@v2.0.1
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
         with:
           version: 6.20.3
       - name: Setup Node.js
-        uses: actions/setup-node@v2
+        uses: actions/setup-node@v7
         with:
           node-version: 14
           cache: 'pnpm'
@@ -27,8 +33,12 @@ jobs:
         run: pnpm test
       - name: Build
         run: pnpm build
+      # semantic-release and npm trusted publishing need a newer Node than pnpm 6 supports.
+      - name: Setup Node.js for release
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
       - name: Release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: pnpx semantic-release --branches main
+        run: npx semantic-release@26 --branches main
